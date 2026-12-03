@@ -1,0 +1,166 @@
+/* ============================================================
+   Interactive Hungary map - styles
+   Palette inspired by the Hungarian flag: red / white / green.
+   ============================================================ */
+
+:root {
+  --hu-red:    #ce2939;
+  --hu-green:  #436f47;
+  --hu-green-d:#2f5132;
+  --hu-bg:     #f4f1ea;
+  --hu-ink:    #1f2a1f;
+  --hu-muted:  #6b7561;
+  --hu-line:   #e4e0d6;
+
+  --county-fill:   #6f9c76;   /* default county green */
+  --county-hover:  #b8d6a6;
+  --county-active: #ce2939;   /* selected = flag red */
+
+  --city-fill:     #2b3a2b;
+  --city-hover:    #ce2939;
+
+  --shadow:        0 6px 22px rgba(31, 42, 31, .12);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--hu-bg);
+  color: var(--hu-ink);
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* ---------- Header ---------- */
+.hu-header {
+  background: linear-gradient(180deg, #ffffff 0%, #fbf9f3 100%);
+  border-bottom: 1px solid var(--hu-line);
+  box-shadow: 0 1px 0 rgba(0,0,0,.03);
+}
+.flag-swatch {
+  width: 28px; height: 18px; border-radius: 3px;
+  background: linear-gradient(180deg,
+    var(--hu-red) 0 33.3%,
+    #ffffff     33.3% 66.6%,
+    var(--hu-green) 66.6% 100%);
+  border: 1px solid rgba(0,0,0,.15);
+  display: inline-block;
+}
+
+/* ---------- Cards ---------- */
+.map-card, .info-card { border: 1px solid var(--hu-line); border-radius: 14px; }
+.map-card { box-shadow: var(--shadow); }
+.info-card { box-shadow: var(--shadow); }
+
+/* ---------- Map container ---------- */
+.map-wrap {
+  width: 100%;
+  background:
+    radial-gradient(circle at 50% 35%, #ffffff 0%, #f7f5ef 70%);
+  border-radius: 10px;
+  padding: 6px;
+  overflow: hidden;
+}
+.hu-map {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 78vh;
+}
+
+/* ---------- Regions ---------- */
+.region {
+  cursor: pointer;
+  transition: fill .15s ease, stroke .15s ease, filter .15s ease;
+  stroke: #ffffff;
+  stroke-width: .6;
+  stroke-linejoin: round;
+}
+.region.county { fill: var(--county-fill); }
+.region.city   { fill: var(--city-fill); stroke: #fff; stroke-width: .8; }
+
+/* hover */
+.region.county:hover { fill: var(--county-hover); }
+.region.city:hover   { fill: var(--city-hover); }
+
+/* focused via keyboard */
+.region:focus { outline: none; filter: drop-shadow(0 0 4px var(--hu-red)); }
+
+/* selected */
+.region.county.selected { fill: var(--county-active); stroke: #fff; stroke-width: 1.2; }
+.region.city.selected   { fill: var(--county-active); stroke: #fff; stroke-width: 1.2; }
+
+/* parent highlighted when a city is hovered (handled via JS class) */
+.region.county.parent-of-hover { fill: #d8e6c8; }
+
+/* when searching, dim non-matches */
+.map-layer.search-active .region:not(.match) { opacity: .25; }
+.region.match { stroke: var(--hu-red); stroke-width: 1.4; }
+
+/* hidden centroid dots */
+.centroid { fill: none; stroke: none; pointer-events: none; }
+
+/* ---------- Tooltip ---------- */
+.hu-tooltip {
+  position: absolute;
+  z-index: 20;
+  pointer-events: none;
+  background: rgba(31, 42, 31, .94);
+  color: #fff;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: .82rem;
+  line-height: 1.25;
+  box-shadow: 0 4px 14px rgba(0,0,0,.25);
+  opacity: 0;
+  transform: translate(-50%, -120%);
+  transition: opacity .12s ease;
+  white-space: nowrap;
+}
+.hu-tooltip.visible { opacity: 1; }
+.hu-tooltip strong { color: #ffd27a; }
+
+/* ---------- Legend ---------- */
+.legend-item { display: inline-flex; align-items: center; gap: .4rem; font-size: .85rem; }
+.dot { width: 14px; height: 14px; border-radius: 3px; display: inline-block; border: 1px solid rgba(0,0,0,.1); }
+.dot-county  { background: var(--county-fill); }
+.dot-city    { background: var(--city-fill); }
+.dot-hover   { background: var(--county-hover); }
+.dot-selected{ background: var(--county-active); }
+
+/* ---------- Ranking list ---------- */
+#rankingList .list-group-item {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  padding: .5rem .8rem;
+  border-left: 3px solid transparent;
+  transition: background .12s ease;
+}
+#rankingList .list-group-item:hover { background: #fbf9f3; }
+#rankingList .list-group-item.active {
+  background: #eef3ea;
+  border-left-color: var(--hu-green);
+  font-weight: 600;
+}
+.rank-num {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: var(--hu-line); color: var(--hu-ink);
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: .72rem; font-weight: 700; flex: 0 0 auto;
+}
+.rank-bar {
+  flex: 1 1 auto; height: 6px; background: #eee6d3; border-radius: 3px; overflow: hidden;
+}
+.rank-bar > span { display: block; height: 100%; background: var(--hu-green); }
+.rank-name { flex: 0 0 auto; font-size: .85rem; }
+.rank-pop  { flex: 0 0 auto; font-size: .75rem; color: var(--hu-muted); }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 991.98px) {
+  .info-card { position: static !important; }
+}
+@media (max-width: 575.98px) {
+  .hu-header .input-group { max-width: 100% !important; }
+}
